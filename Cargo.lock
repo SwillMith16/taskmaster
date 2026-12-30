@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "todo"
+name = "taskmaster"
 version = "0.1.0"
