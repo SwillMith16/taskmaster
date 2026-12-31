@@ -35,28 +35,29 @@ impl TaskList {
         let mut sorted_items = self.items.clone();
         sorted_items.sort_by_key(|task| (task.state, task.id));
 
-        // dbg!(&sorted_items);
-
         let mut it = sorted_items.iter();
 
         let mut current_state: TaskStatus = TaskStatus::Todo;
         let mut first_task: bool = true;
 
+        println!("Total tasks: {}", self.size);
+
         loop {
+            let mut completion_mark = ' ';
             match it.next() {
                 Some(task) => {
-                    
+                    if task.state == TaskStatus::Complete { completion_mark = 'x'; };
                     if task.state == current_state {
                         if first_task {
                             println!("{:?}:", task.state);
                             first_task = false;
                         }
-                        println!("   [{}] {}", task.id, task.title);
+                        println!("   [{}] {} - {}", completion_mark, task.id, task.title);
                     }
                     else {
                         current_state = task.state;
                         println!("{:?}:", task.state);
-                        println!("   [{}] {}", task.id, task.title);
+                        println!("   [{}] {} - {}", completion_mark, task.id, task.title);
                     }
                     
                 }
