@@ -144,19 +144,19 @@ fn list_tasks(task_id: &i32) {
     let data = fs::read_to_string(filename);
     let mut task_list: TaskList = serde_json::from_str(data.unwrap().as_str()).expect("Failed to construct TaskList from tasklist json data");
 
-    if *task_id >= 0 {
-        let task_id = *task_id as u32;
-        for task in task_list.items {
-            if task.id == task_id {
-                task.display();
-                return;
-            }
+    if *task_id < 0 {
+        task_list.display_all();
+        return;
+    }
+
+    let task_id = *task_id as u32;
+    for task in task_list.items {
+        if task.id == task_id {
+            task.display();
+            return;
         }
-        println!("<NOT FOUND>\nTask id ({}) not found in task list", task_id);
     }
-    else {
-        // list all tasks
-    }
+    println!("<NOT FOUND>\nTask id ({}) not found in task list", task_id);
 }
 
 fn print_help() {
