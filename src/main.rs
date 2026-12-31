@@ -38,7 +38,7 @@ fn main() {
             create_task(&config).expect("Failed to create task");
         },
         Functions::List => {
-
+            list_tasks(&config.task_id);
         },
         _ => {}
     }
@@ -63,7 +63,7 @@ fn create_config(args: &parser::Args) -> Result<Config, String> {
             "list" => {
                 config.function = Functions::List;
                 match param_it.next() {
-                    // if next parameter is available, it should be the ID of the task to display. Otherwise, display all (task_id = -1)
+                    // if next parameter is available, it should be the ID of the task to display
                     Some(param) => {
                         let task_id_str = String::from(param);
                         let task_id = task_id_str.parse::<i32>();
@@ -106,7 +106,7 @@ fn create_config(args: &parser::Args) -> Result<Config, String> {
 
 }
 
-fn create_task(config: &Config) -> std::io::Result<()>{
+fn create_task(config: &Config) -> std::io::Result<()> {
 
     // if tasklist file doesn't exist, create it
     let filename = "tasklist.json";
@@ -130,10 +130,33 @@ fn create_task(config: &Config) -> std::io::Result<()>{
 
     // Convert TaskList back to json string and write back to tasklist file
     let new_task_list_str = serde_json::to_string_pretty(&task_list)?;
-    println!("{:?}", new_task_list_str);
     fs::write(filename, new_task_list_str).expect(format!("Failed to write to {}", filename).as_str());
 
     Ok(())
+}
+
+fn list_tasks(task_id: &i32) {
+    // if tasklist file doesn't exist, error
+    let filename = "tasklist.json";
+    fs::exists(filename).expect(format!("Tasklist file ({}) does not exist or cannot be opened", filename).as_str());
+
+    // read from tasklist file and convert to TaskList object
+    let data = fs::read_to_string(filename);
+    let mut task_list: TaskList = serde_json::from_str(data.unwrap().as_str()).expect("Failed to construct TaskList from tasklist json data");
+
+    if *task_id >= 0 {
+        let task_id = *task_id as u32;
+        for task in task_list.items {
+            if task.id == task_id {
+                task.display();
+                return;
+            }
+        }
+        println!("<NOT FOUND>\nTask id ({}) not found in task list", task_id);
+    }
+    else {
+        // list all tasks
+    }
 }
 
 fn print_help() {

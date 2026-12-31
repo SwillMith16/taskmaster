@@ -24,6 +24,13 @@ impl Task {
             state: TaskStatus::Todo
         }
     }
+
+    pub fn display(mut self) {
+        if self.description == "".to_string() {
+            self.description = "<no description>".to_string();
+        }
+        println!("{}: {}\n{:?}\n\n{}", self.id, self.title, self.state, self.description);
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
