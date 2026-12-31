@@ -1,11 +1,13 @@
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone, Serialize, Deserialize)]
 pub enum TaskStatus {
     Todo,
     InProgress,
     Complete,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Task {
     pub id: u32,
     pub title: String,
@@ -24,10 +26,10 @@ impl Task {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct TaskList {
     pub items: Vec<Task>,
-    pub size: u32,
+    pub next_id: u32,
 }
 
 impl TaskList {
@@ -40,7 +42,7 @@ impl TaskList {
         let mut current_state: TaskStatus = TaskStatus::Todo;
         let mut first_task: bool = true;
 
-        println!("Total tasks: {}", self.size);
+        println!("Total tasks: {}", self.items.len());
 
         loop {
             let mut completion_mark = ' ';

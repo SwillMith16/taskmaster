@@ -6,6 +6,7 @@ use task::TaskStatus;
 use task::TaskList;
 
 use std::fs;
+use serde_json;
 
 #[derive(Debug, PartialEq)]
 enum Functions {
@@ -34,28 +35,13 @@ fn main() {
 
     match config.function {
         Functions::Create => {
-
+            create_task(&config).expect("Failed to create task");
         },
         Functions::List => {
 
         },
         _ => {}
     }
-
-
-    let mut t1: Task = Task::new();
-    if config.function == Functions::Create {
-        t1.id = 1;
-        t1.title = config.title;
-        t1.description = config.description;
-        t1.state = TaskStatus::Todo;
-    }
-
-    dbg!(&t1);
-
-
-    let mut list: task::TaskList = task::TaskList {items: vec![], size: 0};
-    list.items.push(t1);
 
 }
 
@@ -120,8 +106,32 @@ fn create_config(args: &parser::Args) -> Result<Config, String> {
 
 }
 
-fn create_task() -> std::io::Result<()>{
-    fs::write("tasklist.txt", b"text")?;
+fn create_task(config: &Config) -> std::io::Result<()>{
+
+    // if tasklist file doesn't exist, create it
+    let filename = "tasklist.json";
+    if !fs::exists(filename)? {
+        fs::write(filename, "{}").expect(format!("Failed to create {}", filename).as_str());
+    }
+
+    // read from tasklist file and convert to TaskList object
+    let data = fs::read_to_string(filename);
+    let mut task_list: TaskList = serde_json::from_str(data.unwrap().as_str())?;
+
+    // Create a new task and put it in the tasklist
+    let new_task: Task = Task {
+        id: task_list.next_id,
+        title: config.title.clone(),
+        description: config.description.clone(),
+        state: TaskStatus::Todo
+    };
+    task_list.items.push(new_task);
+    task_list.next_id = task_list.next_id + 1;
+
+    // Convert TaskList back to json string and write back to tasklist file
+    let new_task_list_str = serde_json::to_string_pretty(&task_list)?;
+    println!("{:?}", new_task_list_str);
+    fs::write(filename, new_task_list_str).expect(format!("Failed to write to {}", filename).as_str());
 
     Ok(())
 }
