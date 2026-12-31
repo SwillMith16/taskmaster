@@ -1,11 +1,11 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone)]
 pub enum TaskStatus {
     Todo,
     InProgress,
     Complete,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Task {
     pub id: u32,
     pub title: String,
@@ -20,6 +20,48 @@ impl Task {
             title: String::from(""),
             description: String::from(""),
             state: TaskStatus::Todo
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct TaskList {
+    pub items: Vec<Task>,
+    pub size: u32,
+}
+
+impl TaskList {
+    pub fn display_all(self) {
+        let mut sorted_items = self.items.clone();
+        sorted_items.sort_by_key(|task| (task.state, task.id));
+
+        // dbg!(&sorted_items);
+
+        let mut it = sorted_items.iter();
+
+        let mut current_state: TaskStatus = TaskStatus::Todo;
+        let mut first_task: bool = true;
+
+        loop {
+            match it.next() {
+                Some(task) => {
+                    
+                    if task.state == current_state {
+                        if first_task {
+                            println!("{:?}:", task.state);
+                            first_task = false;
+                        }
+                        println!("   [{}] {}", task.id, task.title);
+                    }
+                    else {
+                        current_state = task.state;
+                        println!("{:?}:", task.state);
+                        println!("   [{}] {}", task.id, task.title);
+                    }
+                    
+                }
+                None => { break; }
+            }
         }
     }
 }
