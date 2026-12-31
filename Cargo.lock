@@ -3,5 +3,13 @@
 version = 4
 
 [[package]]
+name = "command-line-parser"
+version = "0.1.0"
+source = "git+https://github.com/SwillMith16/command-line-parser.git#92555c6b1772fb32c868295a853c352b392e4099"
+
+[[package]]
 name = "taskmaster"
 version = "0.1.0"
+dependencies = [
+ "command-line-parser",
+]
